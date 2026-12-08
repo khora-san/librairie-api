@@ -1,3 +1,27 @@
 spring:
   application:
     name: librairie-api
+  profiles:
+    active: "dev"
+  jpa:
+    show-sql: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info"
+
+logging:
+  level:
+    fr.tp.librairie:
+      type: debug
+
+# propriétés de la librairie
+librairie:
+  # string
+  nom: La Librairie
+  # double
+  seuil-remise: 100.00
+  # double
+  taux-remise: 0.10
