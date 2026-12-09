@@ -1,5 +1,6 @@
 package fr.tp.librairie.bonjour;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -12,7 +13,7 @@ public class MessageService {
     }
 
     public Reponse bonjour(String nom) {
-        return new Reponse((nom != null && nom.isBlank()) ?
+        return new Reponse((StringUtils.isBlank(nom)) ?
                 "Bonjour visiteur, bienvenue à " + librairieProperties.nom() + " !" :
                 "Bonjour " + nom + ", bienvenue à " + librairieProperties.nom() + " !");
     }
