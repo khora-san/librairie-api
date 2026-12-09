@@ -15,9 +15,6 @@ class LivreJdbcDaoTest {
     @Autowired
     private LivreJdbcDao livreJdbcDao;
 
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
-
     @Test
     void compterLesLivres() {
         assertEquals(89, livreJdbcDao.compter());
