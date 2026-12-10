@@ -1,6 +1,9 @@
 package fr.tp.librairie.catalogue;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -19,4 +22,10 @@ public interface LivreRepository extends JpaRepository<Livre, Long> {
     Optional<Livre> findLivreByIsbn(String isbn);
 
     Boolean existsLivreByIsbn(String isbn);
+
+    @Query(value = "SELECT * FROM Livre l WHERE l.stock = 0 ORDER BY lower(l.titre)",
+            nativeQuery = true)
+    List<Livre> findLivresEnRuptureDeStock();
+
+    Page<Livre> findLivresByTitreContainsIgnoreCaseAndPrixIsLessThanEqual(String titre, BigDecimal prix, Pageable pageable);
 }

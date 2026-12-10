@@ -26,7 +26,7 @@ public class LivreJdbcDao {
 
     public List<LivreResume> lesPLusChers(int nombre) {
         return jdbcTemplate.query(
-                sql + "ORDER by prix DESC LIMIT ?;",
+                sql + " ORDER by prix DESC LIMIT ?;",
                 (rs, rowNum) -> new LivreResume(rs.getLong("id"),
                         rs.getString("titre"),
                         rs.getString("auteur"),

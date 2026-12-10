@@ -2,29 +2,33 @@ package fr.tp.librairie.catalogue;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+
+import java.util.List;
 
 @Entity
 public class Categorie {
 
+    @Getter
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Getter
     @NotNull
     private String nom;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id")
-    private Categorie categorie;
+    private Categorie parent;
+
+    @OneToMany(mappedBy = "parent")
+    List<Categorie> sousCategories;
 
     protected Categorie() {
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
+    protected Categorie(String nom) {
+        this.nom = nom;
     }
 }
