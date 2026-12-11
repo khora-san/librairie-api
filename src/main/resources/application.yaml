@@ -8,6 +8,9 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+    properties:
+      hibernate:
+        generate_statistics: true
 
   h2:
     console:
@@ -25,8 +28,8 @@ management:
 
 logging:
   level:
-    fr.tp.librairie:
-      type: debug
+    fr.tp.librairie: debug
+    org.hibernate.stat: debug
 
 # propriétés de la librairie
 librairie:

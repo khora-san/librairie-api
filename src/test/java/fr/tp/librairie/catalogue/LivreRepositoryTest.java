@@ -4,8 +4,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
 import java.math.BigDecimal;
@@ -17,7 +17,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @DataJpaTest
 class LivreRepositoryTest {
 
-    private final double PRIX_MAX_PERMISSIF = 1000.00;
+    private static final BigDecimal PRIX_MAX_PERMISSIF = new BigDecimal("1000.00");
+    private static final BigDecimal PRIX_MAX_DUNE = new BigDecimal("19.47");
     private final LivreRepository livreRepository;
 
     @Autowired
@@ -27,7 +28,7 @@ class LivreRepositoryTest {
 
     // Helper
     private Page<Livre> pageSansFiltre(Pageable pageable) {
-        return livreRepository.findLivresByTitreContainsIgnoreCaseAndPrixIsLessThanEqual("", BigDecimal.valueOf(PRIX_MAX_PERMISSIF), pageable);
+        return livreRepository.findLivresByTitreContainsIgnoreCaseAndPrixIsLessThanEqual("", PRIX_MAX_PERMISSIF, pageable);
     }
 
     @Test
@@ -109,18 +110,56 @@ class LivreRepositoryTest {
     @Test
     void paginationFiltreParTitreEtPrixMax() {
         Pageable pagination = PageRequest.of(0, 10);
-        Page<Livre> pageFiltree = livreRepository.findLivresByTitreContainsIgnoreCaseAndPrixIsLessThanEqual("DUNE", BigDecimal.valueOf(20.00), pagination);
+        Page<Livre> pageFiltree = livreRepository.findLivresByTitreContainsIgnoreCaseAndPrixIsLessThanEqual("DUNE", PRIX_MAX_DUNE, pagination);
         // 2 livres sur 3 "%dune%", un exclu par prix
         assertEquals(2, pageFiltree.getNumberOfElements());
+        // les 2 livres contiennent bien 'dune'
+        assertTrue(pageFiltree.stream().allMatch(livre -> livre.getTitre().toLowerCase().contains("dune")));
+        // les 2 livres respectent le critère du prix max.
+        assertTrue(pageFiltree.stream().allMatch(livre -> livre.getPrix().compareTo(PRIX_MAX_DUNE) <= 0));
+        // Le livre "Dune", 7,13 euros - est bien exclu
+        assertFalse(pageFiltree.stream().anyMatch(livre -> livre.getTitre().toLowerCase().contentEquals("Dune")));
+        /*
+        TITRE  	PRIX
+        Dune	7.13
+        Le Messie de Dune	19.47
+        Les Enfants de Dune	24.69
+        */
+    }
 
+    @Test
+    void testTemporaireComptageDeRequetes() {
+        List<Livre> liste = livreRepository.findAll();
+        System.out.println("--- DEBUT DE LA BOUCLE ---");
+        for (Livre livre : liste) {
+            System.out.println(livre.getAuteur().getNom());
+        }
+        // 34 + 1 requetes (34 auteurs)
+    }
 
+    @Test
+    void testTemporaireComptageDeRequetesAvecJoinFetch() {
+        List<Livre> liste = livreRepository.findTousLesLivresAvecLeurAuteur();
+        System.out.println("--- DEBUT DE LA BOUCLE ---");
+        for (Livre livre : liste) {
+            System.out.println(livre.getAuteur().getNom());
+        }
+        // 1 seule requête Hibernate: select l1_0.id,l1_0.auteur_id,a1_0.id,a1_0.nom,a1_0.pays,a1_0.prenom,
+        // l1_0.categorie_id,l1_0.date_publication,l1_0.isbn,l1_0.prix,l1_0.stock,l1_0.titre
+        // from livre l1_0 join auteur a1_0 on a1_0.id=l1_0.auteur_id
+    }
+
+    @Test
+    void testTemporaireComptageAvecPagination() {
+        Page<Livre> page = pageSansFiltre(PageRequest.of(0, 10));
+        System.out.println("--- DEBUT DE LA BOUCLE ---");
+        for (Livre livre : page) {
+            System.out.println(livre.getAuteur().getNom());
+        }
+        // SANS le @EntityGraph(attributePaths = "auteur") au dessus de la méthode paginée
+        // 6 requêtes (page et count avant la boucle, puis 4 pour les 4 auteurs distincts sur ces 10 livres
+
+        // AVEC le @EntityGraph(attributePaths = "auteur") au dessus de la méthode paginée
+        // 2 requêtes (la page avec son join auteur, et le count)
     }
 }
-
-/*
-
-TITRE  	PRIX
-Dune	7.13
-Le Messie de Dune	19.47
-Les Enfants de Dune	24.69
- */

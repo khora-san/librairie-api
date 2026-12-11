@@ -2,6 +2,7 @@ package fr.tp.librairie.catalogue;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -27,5 +28,9 @@ public interface LivreRepository extends JpaRepository<Livre, Long> {
             nativeQuery = true)
     List<Livre> findLivresEnRuptureDeStock();
 
+    @EntityGraph(attributePaths = "auteur")
     Page<Livre> findLivresByTitreContainsIgnoreCaseAndPrixIsLessThanEqual(String titre, BigDecimal prix, Pageable pageable);
+
+    @Query(value = "SELECT l from Livre l join fetch l.auteur a")
+    List<Livre> findTousLesLivresAvecLeurAuteur();
 }
