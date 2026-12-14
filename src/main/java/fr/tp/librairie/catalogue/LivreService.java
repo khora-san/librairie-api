@@ -3,7 +3,6 @@ package fr.tp.librairie.catalogue;
 import fr.tp.librairie.commun.RessourceIntrouvableException;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
 
 @Transactional(readOnly = true)
 public class LivreService {
@@ -15,7 +14,7 @@ public class LivreService {
     }
 
     public LivreDto trouver(Long id) {
-        return livreRepository.findById(id).orElseThrow(() -> new RessourceIntrouvableException("Livre introuvable"));
+        return LivreDto.depuisLivre(livreRepository.findById(id).orElseThrow(() -> new RessourceIntrouvableException("Livre introuvable")));
     }
 
 
