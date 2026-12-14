@@ -150,3 +150,21 @@ INSERT INTO livre (id, isbn, titre, auteur_id, categorie_id, prix, stock, date_p
 ALTER TABLE categorie ALTER COLUMN id RESTART WITH 100;
 ALTER TABLE auteur ALTER COLUMN id RESTART WITH 100;
 ALTER TABLE livre ALTER COLUMN id RESTART WITH 1000;
+
+-- Niveau S3 : clients et commandes (à ajouter à la fin de data.sql)
+
+INSERT INTO client (id, prenom, nom, email) VALUES (1, 'Sophie', 'Marchand', 'admin@librairie.fr');
+INSERT INTO client (id, prenom, nom, email) VALUES (2, 'Marie', 'Martin', 'marie.martin@exemple.fr');
+INSERT INTO client (id, prenom, nom, email) VALUES (3, 'Jean', 'Dubois', 'jean.dubois@exemple.fr');
+INSERT INTO client (id, prenom, nom, email) VALUES (4, 'Léa', 'Roux', 'lea.roux@exemple.fr');
+INSERT INTO client (id, prenom, nom, email) VALUES (5, 'Hugo', 'Moreau', 'hugo.moreau@exemple.fr');
+
+INSERT INTO commande (id, client_id, date_commande, statut, total) VALUES (1, 2, TIMESTAMP '2026-10-02 10:15:00', 'LIVREE', 58.97);
+INSERT INTO ligne_commande (id, commande_id, livre_id, quantite, prix_unitaire) VALUES (1, 1, 19, 1, 7.13);
+INSERT INTO ligne_commande (id, commande_id, livre_id, quantite, prix_unitaire) VALUES (2, 1, 22, 2, 25.92);
+INSERT INTO commande (id, client_id, date_commande, statut, total) VALUES (2, 3, TIMESTAMP '2026-11-20 16:40:00', 'EXPEDIEE', 54.52);
+INSERT INTO ligne_commande (id, commande_id, livre_id, quantite, prix_unitaire) VALUES (3, 2, 31, 1, 54.52);
+
+ALTER TABLE client ALTER COLUMN id RESTART WITH 100;
+ALTER TABLE commande ALTER COLUMN id RESTART WITH 100;
+ALTER TABLE ligne_commande ALTER COLUMN id RESTART WITH 100;

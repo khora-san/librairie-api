@@ -2,6 +2,7 @@ package fr.tp.librairie.catalogue;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -19,7 +20,7 @@ public class Livre {
     @Size(min = 13, max = 13, message = "L'isbn doit être d'exactement 13 caractères")
     private String isbn;
 
-    @NotNull
+    @NotBlank(message = "Le titre du livre ne doit pas être vide")
     private String titre;
 
     @NotNull
@@ -30,7 +31,7 @@ public class Livre {
     @Min(value = 0, message = "Le stock ne peut pas être négatif")
     private int stock;
 
-    private LocalDate date_publication;
+    private LocalDate datePublication;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @NotNull
